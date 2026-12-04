@@ -1,0 +1,112 @@
+name: Sync Release to CloudBase
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-cloudbase-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Push latest stable release metadata to CloudBase
+        env:
+          SYNC_URL: ${{ secrets.ADX_CLOUDBASE_SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.ADX_CLOUDBASE_SYNC_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO_FULL_NAME: ${{ github.repository }}
+        run: |
+          node <<'EOF'
+          const fs = require("node:fs");
+
+          async function resolveRelease() {
+            if (process.env.EVENT_NAME === "release") {
+              const evt = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+              return evt.release || null;
+            }
+            const resp = await fetch(`https://api.github.com/repos/${process.env.REPO_FULL_NAME}/releases/latest`, {
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                "User-Agent": "ADX-Release-Sync",
+              },
+            });
+            if (!resp.ok) {
+              throw new Error(`Failed to fetch latest GitHub release: HTTP ${resp.status}`);
+            }
+            return resp.json();
+          }
+
+          async function main() {
+            const syncUrl = (process.env.SYNC_URL || "").trim();
+            const syncSecret = (process.env.SYNC_SECRET || "").trim();
+            if (!syncUrl || !syncSecret) {
+              throw new Error("Missing ADX_CLOUDBASE_SYNC_URL or ADX_CLOUDBASE_SYNC_SECRET repository secret.");
+            }
+
+            const release = await resolveRelease();
+            if (!release) {
+              console.log("No release payload found, skipping.");
+              return;
+            }
+            if (release.draft || release.prerelease) {
+              console.log(`Skipping draft/prerelease tag: ${release.tag_name || "(unknown)"}`);
+              return;
+            }
+
+            const payload = {
+              action: "sync",
+              platform: "win32",
+              tagName: release.tag_name || "",
+              latestVersion: release.tag_name || "",
+              releaseNotes: release.body || "",
+              releasePageUrl: release.html_url || "",
+              publishedAt: release.published_at || "",
+              draft: Boolean(release.draft),
+              prerelease: Boolean(release.prerelease),
+            };
+
+            const resp = await fetch(syncUrl, {
+              method: "POST",
+              headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                "X-ADX-Sync-Secret": syncSecret,
+              },
+              body: JSON.stringify(payload),
+              signal: AbortSignal.timeout(15000),
+            });
+
+            const text = await resp.text();
+            let parsed = null;
+            try {
+              parsed = JSON.parse(text);
+            } catch {}
+
+            if (!resp.ok || !parsed || parsed.ok !== true) {
+              throw new Error(`CloudBase sync failed (HTTP ${resp.status}): ${text.slice(0, 300)}`);
+            }
+
+            console.log("CloudBase sync succeeded:", JSON.stringify(parsed));
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              const info = parsed.synced || {};
+              fs.appendFileSync(
+                process.env.GITHUB_STEP_SUMMARY,
+                `### CloudBase Release Sync\n- **Tag**: \`${info.sourceTag || release.tag_name}\`\n- **Version**: \`${info.latestVersion || ""}\`\n- **Platform**: \`${info.platform || "win32"}\`\n- **Updated At**: \`${info.updatedAt || ""}\`\n`,
+              );
+            }
+          }
+
+          main().catch((err) => {
+            console.error(err.message || err);
+            process.exit(1);
+          });
+          EOF
