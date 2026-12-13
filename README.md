@@ -81,5 +81,5 @@
 
 - **自动更新**：启动后及每 4 小时自动检查新版本，支持增量更新；升级前自动备份本机设置、加密密钥、账号会话、自定义工作流、API 应用与工程草稿。
 - **问题反馈**：应用内「设置 → 关于与支持」可直接提交问题反馈或导出脱敏诊断文件（不含提示词、密钥与本机路径）。
-- **使用手册**：[📖 ADX 1.0.0 完整图文使用说明](docs/使用说明.md) · [📚 免费资料领取入口](https://my.feishu.cn/wiki/XFcWw0zbmirFnSk6AZCcW3JInbf?from=from_copylink)
+- **使用手册**：[📖 ADX 1.1.0 完整使用说明](docs/使用说明.md) · [📚 免费资料领取入口](https://my.feishu.cn/wiki/XFcWw0zbmirFnSk6AZCcW3JInbf?from=from_copylink)
 - **官方频道**：[B 站频道](https://space.bilibili.com/339978043) · [YouTube 频道](https://www.youtube.com/channel/UCTU0bGEl07Mem_jYugx4qWA) · 交流 QQ 群：`692852561`
