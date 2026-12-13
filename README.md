@@ -49,13 +49,13 @@
 
 ![ADX 精选库](screenshots/03-featured-library.png)
 
-### 4. ComfyUI 画布版工作流库（25 套一键下载）
+### 4. ComfyUI 画布版工作流库（27 套一键下载）
 内置全部精选图片、视频与图视频超分工作流的 ComfyUI 画布版（`.ui.json`），一键下载后可在 ComfyUI 中通过「文件 → 加载」直接学习或魔改。
 
 ![ComfyUI 工作流库](screenshots/04-workflow-library.png)
 
 ### 5. 炭黑酸橙暗色主题与右侧 Agent 助手
-三套画廊主题（暖白陶棕 / 雾白深青 / 炭黑酸橙）与完整中英文双语即时切换；右侧常驻 Agent 面板内置 9 个 H3 Skill、支持图片/文件附件、本地 Ollama / LM Studio 模型与参考图反推。
+六套画廊主题（暖白陶棕 / 雾白深青 / 冷银电光蓝 / 炭黑酸橙 / 石墨中性灰 / 曜石国际橙）与完整中英文双语即时切换；右侧常驻 Agent 面板内置 11 个专业创作与换人 Skill、支持图片/文件附件、本地 Ollama / LM Studio 模型与参考图反推。
 
 ![暗色主题与 Agent 助手](screenshots/05-dark-theme-agent.png)
 
